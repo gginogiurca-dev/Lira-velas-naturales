@@ -1,0 +1,777 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>StockBot - Control de Inventario y Bot de Clientes</title>
+    <!-- Tailwind CSS para diseño moderno -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <!-- Iconos FontAwesome -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <!-- Google Fonts -->
+    <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <style>
+        body {
+            font-family: 'Plus Jakarta Sans', sans-serif;
+        }
+        /* Custom scrollbar for chat and tables */
+        ::-webkit-scrollbar {
+            width: 6px;
+            height: 6px;
+        }
+        ::-webkit-scrollbar-track {
+            background: transparent;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #cbd5e1;
+            border-radius: 10px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #94a3b8;
+        }
+    </style>
+</head>
+<body class="bg-slate-50 text-slate-800 min-h-screen flex flex-col">
+
+    <!-- Header / Navbar -->
+    <header class="bg-white border-b border-slate-200 sticky top-0 z-40">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+            <div class="flex justify-between h-16 items-center">
+                <div class="flex items-center gap-3">
+                    <div class="bg-indigo-600 text-white p-2.5 rounded-xl flex items-center justify-center shadow-lg shadow-indigo-200">
+                        <i class="fa-solid fa-robot text-xl"></i>
+                    </div>
+                    <div>
+                        <span class="text-xl font-extrabold tracking-tight text-slate-900">Stock<span class="text-indigo-600">Bot</span></span>
+                        <span class="ml-2 px-2 py-0.5 text-xs font-semibold bg-emerald-100 text-emerald-800 rounded-full">Prototipo Escolar</span>
+                    </div>
+                </div>
+                <div class="flex items-center gap-4">
+                    <span class="text-xs sm:text-sm text-slate-500 hidden sm:inline"><i class="fa-solid fa-users text-indigo-500 mr-1.5"></i> Proyecto de Emprendimiento Escolar</span>
+                    <button onclick="openConfigModal()" class="flex items-center gap-2 bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-2 rounded-xl text-sm font-medium transition duration-200">
+                        <i class="fa-solid fa-gears text-slate-500"></i>
+                        <span class="hidden sm:inline">Configurar API</span>
+                    </button>
+                </div>
+            </div>
+        </div>
+    </header>
+
+    <!-- Main Content Grid -->
+    <main class="flex-grow max-w-7xl w-full mx-auto p-4 sm:p-6 lg:p-8 grid grid-cols-1 lg:grid-cols-12 gap-6">
+        
+        <!-- PANEL IZQUIERDO: Inventario y Dashboard (8 Columnas en desktop) -->
+        <section class="lg:col-span-7 flex flex-col gap-6">
+            
+            <!-- Tarjetas de Estadísticas Rápidas -->
+            <div class="grid grid-cols-1 sm:grid-cols-3 gap-4">
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Productos Totales</p>
+                        <h3 id="stat-total-products" class="text-2xl font-bold text-slate-900 mt-1">4</h3>
+                    </div>
+                    <div class="p-3 bg-indigo-50 text-indigo-600 rounded-xl">
+                        <i class="fa-solid fa-boxes-stacked text-xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Ventas Realizadas</p>
+                        <h3 id="stat-total-sales" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+                    </div>
+                    <div class="p-3 bg-emerald-50 text-emerald-600 rounded-xl">
+                        <i class="fa-solid fa-cart-shopping text-xl"></i>
+                    </div>
+                </div>
+                <div class="bg-white p-5 rounded-2xl border border-slate-200 shadow-sm flex items-center justify-between">
+                    <div>
+                        <p class="text-xs font-semibold text-slate-400 uppercase tracking-wider">Alertas Sin Stock</p>
+                        <h3 id="stat-out-of-stock" class="text-2xl font-bold text-slate-900 mt-1">0</h3>
+                    </div>
+                    <div class="p-3 bg-rose-50 text-rose-600 rounded-xl">
+                        <i class="fa-solid fa-triangle-exclamation text-xl"></i>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Panel de Control e Inventario -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm flex flex-col flex-grow min-h-[400px]">
+                <!-- Header del Inventario -->
+                <div class="p-5 border-b border-slate-100 flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+                    <div>
+                        <h2 class="text-lg font-bold text-slate-900 flex items-center gap-2">
+                            <i class="fa-solid fa-warehouse text-indigo-600"></i> Control de Inventario
+                        </h2>
+                        <p class="text-xs text-slate-500">Agrega, edita y controla la disponibilidad de tus productos.</p>
+                    </div>
+                    <button onclick="openProductModal()" class="bg-indigo-600 hover:bg-indigo-700 text-white px-4 py-2 rounded-xl text-sm font-semibold flex items-center justify-center gap-2 shadow-md shadow-indigo-100 transition duration-200">
+                        <i class="fa-solid fa-plus"></i> Nuevo Producto
+                    </button>
+                </div>
+
+                <!-- Tabla de Productos -->
+                <div class="overflow-x-auto flex-grow">
+                    <table class="w-full text-left border-collapse">
+                        <thead>
+                            <tr class="bg-slate-50/75 border-b border-slate-100 text-slate-500 text-xs font-bold uppercase tracking-wider">
+                                <th class="py-4 px-5">Producto</th>
+                                <th class="py-4 px-5">Categoría</th>
+                                <th class="py-4 px-5 text-right">Precio</th>
+                                <th class="py-4 px-5 text-center">Stock</th>
+                                <th class="py-4 px-5">Estado</th>
+                                <th class="py-4 px-5 text-center">Acciones</th>
+                            </tr>
+                        </thead>
+                        <tbody id="inventory-table-body" class="divide-y divide-slate-100 text-sm text-slate-700">
+                            <!-- Inyectado dinámicamente -->
+                        </tbody>
+                    </table>
+                </div>
+
+                <!-- Footer del Inventario con Reset -->
+                <div class="p-4 bg-slate-50/50 border-t border-slate-100 flex justify-between items-center text-xs text-slate-500">
+                    <span>* Los cambios se guardan localmente para pruebas de simulación.</span>
+                    <button onclick="resetDefaultInventory()" class="text-indigo-600 hover:text-indigo-800 font-semibold flex items-center gap-1">
+                        <i class="fa-solid fa-rotate-left"></i> Reiniciar Datos
+                    </button>
+                </div>
+            </div>
+
+            <!-- Bitácora de Actividad del Bot (Auditoría) -->
+            <div class="bg-white rounded-2xl border border-slate-200 shadow-sm p-5">
+                <h3 class="text-sm font-bold text-slate-900 mb-3 flex items-center gap-2">
+                    <i class="fa-solid fa-clipboard-list text-slate-500"></i> Historial de Ventas y Consultas
+                </h3>
+                <div id="bot-audit-log" class="text-xs text-slate-500 max-h-36 overflow-y-auto space-y-2 divide-y divide-slate-50">
+                    <div class="pt-2 text-slate-400 italic">El bot registrará las consultas de los clientes aquí en tiempo real...</div>
+                </div>
+            </div>
+
+        </section>
+
+        <!-- PANEL DERECHO: Simulador de Chat del Cliente (5 Columnas en desktop) -->
+        <section class="lg:col-span-5 flex flex-col bg-white rounded-2xl border border-slate-200 shadow-sm overflow-hidden h-[600px] lg:h-auto">
+            
+            <!-- Header del Chat -->
+            <div class="bg-slate-900 text-white p-4 flex items-center justify-between">
+                <div class="flex items-center gap-3">
+                    <div class="relative">
+                        <div class="w-10 h-10 bg-indigo-500 rounded-full flex items-center justify-center shadow-inner">
+                            <i class="fa-solid fa-robot text-lg text-white"></i>
+                        </div>
+                        <span class="absolute bottom-0 right-0 w-3 h-3 bg-emerald-500 border-2 border-slate-900 rounded-full"></span>
+                    </div>
+                    <div>
+                        <h3 class="font-bold text-sm">Bot del Emprendimiento</h3>
+                        <p class="text-xs text-emerald-400 flex items-center gap-1">
+                            <span class="inline-block w-1.5 h-1.5 rounded-full bg-emerald-400 animate-pulse"></span>
+                            En línea • Autónomo
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Configuración del motor del Bot -->
+                <div class="flex items-center gap-2 bg-slate-800/80 px-2 py-1.5 rounded-lg border border-slate-700">
+                    <label for="bot-engine-select" class="text-[10px] uppercase font-bold text-slate-400 tracking-wider">Motor:</label>
+                    <select id="bot-engine-select" onchange="toggleBotEngine()" class="bg-transparent text-xs text-white border-none font-semibold focus:outline-none focus:ring-0 cursor-pointer">
+                        <option class="text-slate-900 bg-white" value="local">Asistente Local (Reglas)</option>
+                        <option class="text-slate-900 bg-white" value="gemini">Gemini 2.5 AI</option>
+                    </select>
+                </div>
+            </div>
+
+            <!-- Indicador de tipo de Bot en uso -->
+            <div id="engine-status-banner" class="bg-indigo-50 border-b border-indigo-100 text-indigo-800 text-[11px] font-medium py-1.5 px-4 text-center">
+                🤖 Usando <b>Motor Inteligente Local</b> (Analiza stock y precios instantáneamente sin internet).
+            </div>
+
+            <!-- Área de mensajes del Chat -->
+            <div id="chat-messages" class="flex-grow p-4 overflow-y-auto space-y-3 bg-slate-100/50 flex flex-col">
+                <!-- Mensaje de bienvenida inicial -->
+                <div class="flex gap-2 items-start max-w-[85%] self-start">
+                    <div class="w-8 h-8 bg-indigo-600 rounded-full text-white flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm border border-slate-200">
+                        <p class="text-slate-800">¡Hola! 👋 Bienvenido a nuestra tienda escolar. ¿En qué puedo ayudarte hoy?</p>
+                        <div class="mt-2 text-[11px] text-slate-400">Prueba preguntándome:<br>
+                            <span class="inline-block bg-slate-100 hover:bg-slate-200 text-slate-600 rounded px-2 py-0.5 mt-1 cursor-pointer" onclick="fillQuickQuery('¿Qué productos tienen?')">"¿Qué productos tienen?"</span> o <br>
+                            <span class="inline-block bg-slate-100 hover:bg-slate-200 text-slate-600 rounded px-2 py-0.5 mt-1 cursor-pointer" onclick="fillQuickQuery('¿Tienen stock de la Taza?')">"¿Tienen stock de la Taza?"</span>
+                        </div>
+                    </div>
+                </div>
+            </div>
+
+            <!-- Caja de Texto del Cliente -->
+            <div class="p-4 border-t border-slate-200 bg-white">
+                <form id="chat-form" onsubmit="handleSendMessage(event)" class="flex gap-2">
+                    <input type="text" id="chat-input" placeholder="Escribe tu pregunta como cliente..." class="flex-grow px-4 py-2.5 rounded-xl border border-slate-200 text-sm focus:outline-none focus:ring-2 focus:ring-indigo-500 focus:border-indigo-500 bg-slate-50 hover:bg-slate-100/50 transition">
+                    <button type="submit" class="bg-indigo-600 hover:bg-indigo-700 text-white p-3 rounded-xl flex items-center justify-center transition duration-200 shadow-md shadow-indigo-100">
+                        <i class="fa-solid fa-paper-plane"></i>
+                    </button>
+                </form>
+                <p class="text-[10px] text-slate-400 text-center mt-2 flex items-center justify-center gap-1">
+                    <i class="fa-solid fa-circle-info"></i> Puedes simular compras diciendo "comprar [producto]". El stock bajará solo.
+                </p>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- FOOTER GENERAL -->
+    <footer class="bg-white border-t border-slate-200 py-6 text-center text-slate-500 text-xs mt-auto">
+        <div class="max-w-7xl mx-auto px-4">
+            <p class="font-semibold text-slate-700">StockBot © 2026</p>
+            <p class="mt-1">Creado para proyectos de emprendimiento escolar, administración de recursos y automatización comercial.</p>
+        </div>
+    </footer>
+
+    <!-- MODAL: AGREGAR / EDITAR PRODUCTO -->
+    <div id="product-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 transform scale-95 transition-all overflow-hidden">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <h3 id="modal-title" class="font-bold text-lg"><i class="fa-solid fa-circle-plus text-indigo-400 mr-2"></i> Agregar Producto</h3>
+                <button onclick="closeProductModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <form onsubmit="handleSaveProduct(event)" class="p-6 space-y-4">
+                <input type="hidden" id="prod-id">
+                
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Nombre del Producto</label>
+                    <input type="text" id="prod-name" required placeholder="Ej: Cuaderno Universitario" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="grid grid-cols-2 gap-4">
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Categoría</label>
+                        <select id="prod-category" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none bg-white">
+                            <option value="Librería">Librería</option>
+                            <option value="Bazar">Bazar</option>
+                            <option value="Indumentaria">Indumentaria</option>
+                            <option value="Tecnología">Tecnología</option>
+                            <option value="Otros">Otros</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Precio ($)</label>
+                        <input type="number" step="0.01" id="prod-price" required placeholder="0.00" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                    </div>
+                </div>
+
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Stock Inicial</label>
+                    <input type="number" id="prod-stock" required placeholder="Cantidad disponible" class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button type="button" onclick="closeProductModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Cancelar</button>
+                    <button type="submit" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition shadow-md shadow-indigo-100">Guardar Producto</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- MODAL: CONFIGURAR API KEY (GEMINI) -->
+    <div id="config-modal" class="hidden fixed inset-0 bg-slate-900/60 backdrop-blur-sm flex items-center justify-center p-4 z-50">
+        <div class="bg-white rounded-2xl max-w-md w-full shadow-2xl border border-slate-100 transform scale-95 transition-all overflow-hidden">
+            <div class="bg-slate-900 text-white p-5 flex justify-between items-center">
+                <h3 class="font-bold text-lg"><i class="fa-solid fa-key text-indigo-400 mr-2"></i> Configurar Gemini API Key</h3>
+                <button onclick="closeConfigModal()" class="text-slate-400 hover:text-white transition"><i class="fa-solid fa-xmark text-xl"></i></button>
+            </div>
+            <div class="p-6 space-y-4">
+                <p class="text-xs text-slate-500 leading-relaxed">
+                    Si configuras tu API Key de Google AI, el Bot podrá tener conversaciones humanas, entender sinónimos ("remera", "playera", "prenda"), responder chistes y actuar como un verdadero chatbot inteligente basado en tu inventario.
+                </p>
+                <div class="bg-amber-50 border border-amber-200 text-amber-900 p-3 rounded-xl text-xs flex gap-2">
+                    <i class="fa-solid fa-shield-halved text-base text-amber-600 flex-shrink-0 mt-0.5"></i>
+                    <p><b>Importante:</b> Tu API Key se almacena únicamente en la memoria de este navegador. Nadie más puede acceder a ella.</p>
+                </div>
+                <div>
+                    <label class="block text-xs font-bold text-slate-500 uppercase mb-1">Clave API (Gemini)</label>
+                    <input type="password" id="api-key-input" placeholder="AIzaSy..." class="w-full px-3 py-2 rounded-lg border border-slate-200 text-sm focus:ring-2 focus:ring-indigo-500 focus:outline-none">
+                </div>
+                <div class="pt-3 border-t border-slate-100 flex justify-end gap-2">
+                    <button onclick="closeConfigModal()" class="px-4 py-2 bg-slate-100 hover:bg-slate-200 text-slate-700 rounded-xl text-sm font-semibold transition">Cancelar</button>
+                    <button onclick="saveApiKey()" class="px-4 py-2 bg-indigo-600 hover:bg-indigo-700 text-white rounded-xl text-sm font-semibold transition shadow-md shadow-indigo-100">Guardar Clave</button>
+                </div>
+            </div>
+        </div>
+    </div>
+
+    <!-- SCRIPT DE LOGICA DE LA APLICACIÓN -->
+    <script>
+        // Clave de API de Gemini por defecto vacía para seguridad del entorno
+        let apiKey = "";
+
+        // Inventario base inicial (Datos del negocio de ejemplo)
+        const DEFAULT_INVENTORY = [
+            { id: 1, name: "Taza de Cerámica", category: "Bazar", price: 850.00, stock: 15 },
+            { id: 2, name: "Cuaderno de Notas A5", category: "Librería", price: 1200.00, stock: 8 },
+            { id: 3, name: "Remera Negra Oversize", category: "Indumentaria", price: 4500.00, stock: 5 },
+            { id: 4, name: "Termo de Acero Inox", category: "Bazar", price: 9800.00, stock: 0 }
+        ];
+
+        // Estado de la app en memoria del navegador
+        let inventory = [...DEFAULT_INVENTORY];
+        let botHistory = [];
+        let totalSales = 0;
+        let selectedEngine = 'local'; // 'local' o 'gemini'
+
+        // Al iniciar la ventana, cargar estado guardado (si existe) y renderizar
+        window.onload = function() {
+            // Intentar cargar del localStorage local del navegador para no perder avances en test
+            const savedInventory = localStorage.getItem('stockbot_inventory');
+            if (savedInventory) {
+                inventory = JSON.parse(savedInventory);
+            }
+            const savedKey = localStorage.getItem('stockbot_api_key');
+            if (savedKey) {
+                apiKey = savedKey;
+                document.getElementById('api-key-input').value = savedKey;
+            }
+            const savedSales = localStorage.getItem('stockbot_total_sales');
+            if (savedSales) {
+                totalSales = parseInt(savedSales);
+            }
+
+            updateDashboardStats();
+            renderInventoryTable();
+            addLog("Sistema iniciado. Base de datos cargada exitosamente.");
+        }
+
+        // --- MANEJO DE INVENTARIO ---
+
+        function renderInventoryTable() {
+            const tbody = document.getElementById('inventory-table-body');
+            tbody.innerHTML = '';
+
+            inventory.forEach(item => {
+                let statusBadge = '';
+                if (item.stock > 5) {
+                    statusBadge = '<span class="px-2.5 py-1 text-xs font-semibold bg-emerald-50 text-emerald-700 rounded-full flex items-center gap-1 w-max"><span class="w-1.5 h-1.5 rounded-full bg-emerald-500"></span>Disponible</span>';
+                } else if (item.stock > 0) {
+                    statusBadge = '<span class="px-2.5 py-1 text-xs font-semibold bg-amber-50 text-amber-700 rounded-full flex items-center gap-1 w-max"><span class="w-1.5 h-1.5 rounded-full bg-amber-500"></span>Poco Stock</span>';
+                } else {
+                    statusBadge = '<span class="px-2.5 py-1 text-xs font-semibold bg-rose-50 text-rose-700 rounded-full flex items-center gap-1 w-max"><span class="w-1.5 h-1.5 rounded-full bg-rose-500"></span>Sin Stock</span>';
+                }
+
+                tbody.innerHTML += `
+                    <tr class="hover:bg-slate-50/50 transition">
+                        <td class="py-3 px-5 font-semibold text-slate-900">${escapeHtml(item.name)}</td>
+                        <td class="py-3 px-5 text-slate-500">${escapeHtml(item.category)}</td>
+                        <td class="py-3 px-5 text-right font-mono font-semibold text-slate-800">$${item.price.toFixed(2)}</td>
+                        <td class="py-3 px-5 text-center font-semibold text-slate-800">${item.stock}</td>
+                        <td class="py-3 px-5">${statusBadge}</td>
+                        <td class="py-3 px-5">
+                            <div class="flex justify-center gap-2">
+                                <button onclick="editProduct(${item.id})" class="p-1.5 hover:bg-slate-100 text-slate-600 rounded-lg hover:text-indigo-600 transition" title="Editar">
+                                    <i class="fa-solid fa-pen-to-square"></i>
+                                </button>
+                                <button onclick="deleteProduct(${item.id})" class="p-1.5 hover:bg-slate-100 text-slate-600 rounded-lg hover:text-rose-600 transition" title="Eliminar">
+                                    <i class="fa-solid fa-trash"></i>
+                                </button>
+                            </div>
+                        </td>
+                    </tr>
+                `;
+            });
+        }
+
+        function updateDashboardStats() {
+            document.getElementById('stat-total-products').innerText = inventory.length;
+            document.getElementById('stat-total-sales').innerText = totalSales;
+            
+            const outOfStockCount = inventory.filter(item => item.stock === 0).length;
+            document.getElementById('stat-out-of-stock').innerText = outOfStockCount;
+
+            // Almacenar en local de prueba
+            localStorage.setItem('stockbot_inventory', JSON.stringify(inventory));
+            localStorage.setItem('stockbot_total_sales', totalSales.toString());
+        }
+
+        function resetDefaultInventory() {
+            if (confirm("¿Estás seguro de que quieres restablecer la lista de productos por defecto?")) {
+                inventory = [...DEFAULT_INVENTORY];
+                totalSales = 0;
+                updateDashboardStats();
+                renderInventoryTable();
+                addLog("Inventario restablecido a la configuración inicial.");
+            }
+        }
+
+        // --- AGREGAR / EDITAR PRODUCTOS (MODAL) ---
+
+        function openProductModal() {
+            document.getElementById('prod-id').value = "";
+            document.getElementById('prod-name').value = "";
+            document.getElementById('prod-category').value = "Librería";
+            document.getElementById('prod-price').value = "";
+            document.getElementById('prod-stock').value = "";
+            document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-circle-plus text-indigo-400 mr-2"></i> Agregar Producto';
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function closeProductModal() {
+            document.getElementById('product-modal').classList.add('hidden');
+        }
+
+        function handleSaveProduct(e) {
+            e.preventDefault();
+            const idVal = document.getElementById('prod-id').value;
+            const name = document.getElementById('prod-name').value.trim();
+            const category = document.getElementById('prod-category').value;
+            const price = parseFloat(document.getElementById('prod-price').value);
+            const stock = parseInt(document.getElementById('prod-stock').value);
+
+            if (idVal) {
+                // Editar existente
+                const itemIndex = inventory.findIndex(item => item.id == idVal);
+                if (itemIndex > -1) {
+                    inventory[itemIndex] = { id: parseInt(idVal), name, category, price, stock };
+                    addLog(`Producto actualizado: "${name}"`);
+                }
+            } else {
+                // Agregar nuevo
+                const newId = inventory.length > 0 ? Math.max(...inventory.map(i => i.id)) + 1 : 1;
+                inventory.push({ id: newId, name, category, price, stock });
+                addLog(`Nuevo producto creado: "${name}"`);
+            }
+
+            updateDashboardStats();
+            renderInventoryTable();
+            closeProductModal();
+        }
+
+        function editProduct(id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+
+            document.getElementById('prod-id').value = item.id;
+            document.getElementById('prod-name').value = item.name;
+            document.getElementById('prod-category').value = item.category;
+            document.getElementById('prod-price').value = item.price;
+            document.getElementById('prod-stock').value = item.stock;
+            
+            document.getElementById('modal-title').innerHTML = '<i class="fa-solid fa-pen-to-square text-indigo-400 mr-2"></i> Editar Producto';
+            document.getElementById('product-modal').classList.remove('hidden');
+        }
+
+        function deleteProduct(id) {
+            const item = inventory.find(i => i.id === id);
+            if (!item) return;
+
+            if (confirm(`¿Estás seguro de que deseas eliminar "${item.name}"?`)) {
+                inventory = inventory.filter(i => i.id !== id);
+                addLog(`Producto eliminado: "${item.name}"`);
+                updateDashboardStats();
+                renderInventoryTable();
+            }
+        }
+
+        // --- SISTEMA DEL BOT DE CLIENTES ---
+
+        function toggleBotEngine() {
+            selectedEngine = document.getElementById('bot-engine-select').value;
+            const banner = document.getElementById('engine-status-banner');
+
+            if (selectedEngine === 'gemini') {
+                if (!apiKey) {
+                    banner.innerHTML = '⚠️ El motor Gemini AI requiere configurar una API Key. Usa el botón superior de "Configurar API" para ingresarla.';
+                    banner.className = "bg-amber-50 border-b border-amber-100 text-amber-800 text-[11px] font-medium py-1.5 px-4 text-center";
+                } else {
+                    banner.innerHTML = '✨ Usando <b>Gemini 2.5 AI</b>. Respuestas naturales avanzadas con base de datos real.';
+                    banner.className = "bg-emerald-50 border-b border-emerald-100 text-emerald-800 text-[11px] font-medium py-1.5 px-4 text-center";
+                }
+            } else {
+                banner.innerHTML = '🤖 Usando <b>Motor Inteligente Local</b> (Analiza stock y precios instantáneamente sin internet).';
+                banner.className = "bg-indigo-50 border-b border-indigo-100 text-indigo-800 text-[11px] font-medium py-1.5 px-4 text-center";
+            }
+        }
+
+        function fillQuickQuery(query) {
+            document.getElementById('chat-input').value = query;
+            document.getElementById('chat-input').focus();
+        }
+
+        function handleSendMessage(e) {
+            e.preventDefault();
+            const input = document.getElementById('chat-input');
+            const message = input.value.trim();
+            if (!message) return;
+
+            // Añadir mensaje del cliente al chat
+            appendChatMessage('user', message);
+            input.value = '';
+
+            // Mostrar estado "escribiendo"
+            const typingIndicator = appendTypingIndicator();
+
+            // Simular retraso humano en la respuesta (700ms - 1500ms)
+            setTimeout(async () => {
+                removeTypingIndicator(typingIndicator);
+                const reply = await generateBotResponse(message);
+                appendChatMessage('bot', reply);
+            }, 800);
+        }
+
+        function appendChatMessage(sender, text) {
+            const chatMessages = document.getElementById('chat-messages');
+            const messageDiv = document.createElement('div');
+            
+            if (sender === 'user') {
+                messageDiv.className = "flex gap-2 items-start max-w-[85%] self-end flex-row-reverse";
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-slate-200 rounded-full text-slate-700 flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-user"></i>
+                    </div>
+                    <div class="bg-indigo-600 text-white p-3 rounded-2xl rounded-tr-none shadow-sm text-sm">
+                        <p>${escapeHtml(text)}</p>
+                    </div>
+                `;
+            } else {
+                messageDiv.className = "flex gap-2 items-start max-w-[85%] self-start";
+                messageDiv.innerHTML = `
+                    <div class="w-8 h-8 bg-indigo-600 rounded-full text-white flex items-center justify-center text-xs flex-shrink-0">
+                        <i class="fa-solid fa-robot"></i>
+                    </div>
+                    <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm border border-slate-200">
+                        <p>${text}</p>
+                    </div>
+                `;
+            }
+            
+            chatMessages.appendChild(messageDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+        }
+
+        function appendTypingIndicator() {
+            const chatMessages = document.getElementById('chat-messages');
+            const indicatorDiv = document.createElement('div');
+            indicatorDiv.id = "typing-indicator";
+            indicatorDiv.className = "flex gap-2 items-start self-start";
+            indicatorDiv.innerHTML = `
+                <div class="w-8 h-8 bg-slate-300 rounded-full text-slate-500 flex items-center justify-center text-xs flex-shrink-0">
+                    <i class="fa-solid fa-robot"></i>
+                </div>
+                <div class="bg-white p-3 rounded-2xl rounded-tl-none shadow-sm text-sm border border-slate-200 flex items-center gap-1">
+                    <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 0ms"></span>
+                    <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 150ms"></span>
+                    <span class="w-1.5 h-1.5 bg-slate-400 rounded-full animate-bounce" style="animation-delay: 300ms"></span>
+                </div>
+            `;
+            chatMessages.appendChild(indicatorDiv);
+            chatMessages.scrollTop = chatMessages.scrollHeight;
+            return indicatorDiv;
+        }
+
+        function removeTypingIndicator(element) {
+            if (element) element.remove();
+        }
+
+        // --- GENERACIÓN DE RESPUESTA ---
+
+        async function generateBotResponse(userMessage) {
+            // Registrar consulta en bitácora de auditoría
+            addLog(`Consulta de cliente recibida: "${userMessage}"`);
+
+            // Si se seleccionó Gemini pero no hay clave, forzar local
+            if (selectedEngine === 'gemini' && !apiKey) {
+                return `⚠️ <b>Aviso de configuración:</b> No has ingresado la Clave API de Gemini. He cambiado tu motor a <b>Local</b> para responder esta pregunta de forma autónoma. <br><br>${generateLocalResponse(userMessage)}`;
+            }
+
+            if (selectedEngine === 'gemini') {
+                return await generateGeminiResponse(userMessage);
+            } else {
+                return generateLocalResponse(userMessage);
+            }
+        }
+
+        // --- MOTOR 1: LOCAL POR PALABRAS CLAVE (No requiere internet) ---
+        function generateLocalResponse(message) {
+            const cleanMsg = message.toLowerCase();
+
+            // 1. Simulación de Compra Express
+            if (cleanMsg.includes('comprar') || cleanMsg.includes('compro') || cleanMsg.includes('adquirir')) {
+                // Intentar encontrar qué producto desea comprar
+                let matchedItem = null;
+                for (let item of inventory) {
+                    if (cleanMsg.includes(item.name.toLowerCase()) || cleanMsg.includes(item.name.toLowerCase().split(' ')[0])) {
+                        matchedItem = item;
+                        break;
+                    }
+                }
+
+                if (matchedItem) {
+                    if (matchedItem.stock > 0) {
+                        matchedItem.stock -= 1;
+                        totalSales += 1;
+                        updateDashboardStats();
+                        renderInventoryTable();
+                        addLog(`Venta simulada exitosa: 1x "${matchedItem.name}" por $${matchedItem.price.toFixed(2)}`);
+                        return `🎉 ¡Excelente elección! He procesado tu compra de: <b>${matchedItem.name}</b> por $${matchedItem.price.toFixed(2)}. <br><br>📦 ¡El stock del inventario se ha actualizado en tiempo real! Quedan <b>${matchedItem.stock}</b> unidades disponibles.`;
+                    } else {
+                        return `❌ Uy, lamentablemente nos hemos quedado sin stock de <b>${matchedItem.name}</b>. Déjame ver si te puedo ofrecer otra opción.`;
+                    }
+                } else {
+                    return `🛒 ¡Claro que sí! Para comprar un producto de nuestro inventario, especifica cuál quieres, por ejemplo escribiendo: <b>"comprar taza"</b> o <b>"comprar remera"</b>.`;
+                }
+            }
+
+            // 2. Consulta de lista de productos / catálogo
+            if (cleanMsg.includes('producto') || cleanMsg.includes('catalogo') || cleanMsg.includes('venden') || cleanMsg.includes('tienen') || cleanMsg.includes('ofrecen')) {
+                let listHtml = "Te presento nuestro catálogo actual de productos:<br><ul class='list-disc list-inside mt-2 space-y-1'>";
+                inventory.forEach(item => {
+                    const stockText = item.stock > 0 ? `Stock: ${item.stock} u.` : "<span class='text-rose-500 font-semibold'>Agotado</span>";
+                    listHtml += `<li><b>${item.name}</b> - $${item.price.toFixed(2)} (${stockText})</li>`;
+                });
+                listHtml += "</ul><br>¿Te interesa alguno en particular?";
+                return listHtml;
+            }
+
+            // 3. Consulta de Stock o Precio de producto específico
+            let foundItem = null;
+            for (let item of inventory) {
+                // Coincidencia parcial con el nombre del producto
+                if (cleanMsg.includes(item.name.toLowerCase()) || cleanMsg.includes(item.name.toLowerCase().split(' ')[0])) {
+                    foundItem = item;
+                    break;
+                }
+            }
+
+            if (foundItem) {
+                if (cleanMsg.includes('precio') || cleanMsg.includes('cuanto') || cleanMsg.includes('cuesta') || cleanMsg.includes('valor')) {
+                    return `El precio de <b>${foundItem.name}</b> es de <b>$${foundItem.price.toFixed(2)}</b>. ¿Quieres que te lo reserve?`;
+                } else {
+                    if (foundItem.stock > 0) {
+                        return `¡Sí! Tenemos stock disponible de <b>${foundItem.name}</b>. Nos quedan <b>${foundItem.stock} unidades</b> y su valor es de $${foundItem.price.toFixed(2)}.`;
+                    } else {
+                        return `Lo siento, el producto <b>${foundItem.name}</b> actualmente está <b>agotado</b> 😔. Te aviso apenas tengamos reposición.`;
+                    }
+                }
+            }
+
+            // 4. Saludos y genéricos
+            if (cleanMsg.includes('hola') || cleanMsg.includes('buenas') || cleanMsg.includes('buen dia')) {
+                return `¡Hola! Qué gusto saludarte. Soy el asistente inteligente de la tienda. 🎒 ¿Quieres consultar los precios de hoy o verificar el stock de algún producto?`;
+            }
+
+            if (cleanMsg.includes('gracias') || cleanMsg.includes('chau') || cleanMsg.includes('adios')) {
+                return `¡De nada! Es un placer ayudarte. ¡Muchos éxitos y vuelve pronto! 😊`;
+            }
+
+            // Fallback genérico inteligente
+            return `Te entiendo perfectamente. Como soy un bot escolar autónomo, puedo consultar nuestro almacén. Intenta preguntarme por un producto de la tienda como <b>"Taza"</b>, <b>"Remera"</b> o pide ver nuestro <b>"Catálogo"</b>.`;
+        }
+
+        // --- MOTOR 2: CONEXIÓN REAL CON GEMINI 2.5 API ---
+        async function generateGeminiResponse(userMessage) {
+            // El backend escolar simula la consulta a la API de Gemini
+            const systemPrompt = `Eres un chatbot inteligente, amigable e ingenioso llamado "StockBot", integrado a una tienda y emprendimiento escolar.
+            Tu personalidad es entusiasta, servicial y carismática para atraer clientes. 
+            Tu base de datos es este inventario actual en tiempo real en formato JSON:
+            ${JSON.stringify(inventory)}
+
+            Tus reglas obligatorias son:
+            1. Mantener un tono amigable, utilizando algunos emojis apropiados pero sin abusar.
+            2. Contestar SIEMPRE basándote en la base de datos de arriba. Si el cliente pregunta por stock o precios de algo ausente en la lista, dile amablemente que no disponemos de ese artículo actualmente pero sugiérele uno similar que sí esté en stock.
+            3. Si el cliente te dice explícitamente "comprar [producto]" (o expresa intención directa de compra de algo que sí tiene stock), dile de forma entusiasta que has ingresado la orden en el panel de stock y que el inventario se actualizó. (Nota: El sistema simulará la venta al finalizar tu respuesta si lo confirmas).
+            4. ¡Respuestas cortas y fluidas! (Máximo 3 líneas o párrafos cortos) para asemejar un chat rápido de WhatsApp comercial.`;
+
+            const url = `https://generativelanguage.googleapis.com/v1beta/models/gemini-2.5-flash-preview-09-2025:generateContent?key=${apiKey}`;
+            const payload = {
+                contents: [{ parts: [{ text: userMessage }] }],
+                systemInstruction: { parts: [{ text: systemPrompt }] }
+            };
+
+            // Implementación de Backoff Exponencial (Hasta 5 reintentos)
+            let delay = 1000;
+            for (let i = 0; i < 5; i++) {
+                try {
+                    const response = await fetch(url, {
+                        method: 'POST',
+                        headers: { 'Content-Type': 'application/json' },
+                        body: JSON.stringify(payload)
+                    });
+
+                    if (response.ok) {
+                        const result = await response.json();
+                        const botReply = result.candidates?.[0]?.content?.parts?.[0]?.text || "No obtuve una respuesta clara del modelo de IA.";
+                        
+                        // Evaluar si Gemini confirma una compra para bajar stock localmente desde la simulación
+                        const cleanReply = botReply.toLowerCase();
+                        if (cleanReply.includes('compr') || cleanReply.includes('proces') || cleanReply.includes('reservado')) {
+                            // Buscar qué producto del inventario coincide para simular la compra en el dashboard
+                            for (let item of inventory) {
+                                if (userMessage.toLowerCase().includes(item.name.toLowerCase()) || userMessage.toLowerCase().includes(item.name.toLowerCase().split(' ')[0])) {
+                                    if (item.stock > 0) {
+                                        item.stock -= 1;
+                                        totalSales += 1;
+                                        updateDashboardStats();
+                                        renderInventoryTable();
+                                        addLog(`[Gemini AI] Venta simulada exitosa: 1x "${item.name}"`);
+                                    }
+                                    break;
+                                }
+                            }
+                        }
+
+                        return botReply;
+                    }
+                } catch (error) {
+                    // No registrar reintentos fallidos en la consola para no contaminarla
+                }
+                
+                // Esperar delay con factor de multiplicación de backoff
+                await new Promise(resolve => setTimeout(resolve, delay));
+                delay *= 2;
+            }
+
+            return "❌ Error: La IA no pudo responder después de múltiples intentos. Verifica tu conexión de red o si el servidor tiene restricciones en este momento.";
+        }
+
+        // --- SISTEMA DE LOGS Y UTILIDADES ---
+
+        function addLog(text) {
+            const logContainer = document.getElementById('bot-audit-log');
+            const now = new Date();
+            const timeStr = now.toTimeString().split(' ')[0];
+            
+            const isPlaceholder = logContainer.querySelector('.italic');
+            if (isPlaceholder) {
+                logContainer.innerHTML = '';
+            }
+
+            logContainer.innerHTML = `<div class="py-1 border-b border-slate-50"><span class="text-indigo-500 font-mono font-bold mr-2">[${timeStr}]</span> ${escapeHtml(text)}</div>` + logContainer.innerHTML;
+        }
+
+        function escapeHtml(text) {
+            return text.toString()
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#039;");
+        }
+
+        // --- MANEJO DE CONFIGURACIÓN DE API KEY ---
+
+        function openConfigModal() {
+            document.getElementById('config-modal').classList.remove('hidden');
+        }
+
+        function closeConfigModal() {
+            document.getElementById('config-modal').classList.add('hidden');
+        }
+
+        function saveApiKey() {
+            const keyVal = document.getElementById('api-key-input').value.trim();
+            apiKey = keyVal;
+            localStorage.setItem('stockbot_api_key', keyVal);
+            
+            addLog(keyVal ? "Nueva API Key registrada para Gemini AI." : "API Key de Gemini removida.");
+            toggleBotEngine();
+            closeConfigModal();
+        }
+    </script>
+</body>
+</html>
